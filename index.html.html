@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickDeliver</title>
+
+<style>
+body {margin:0;font-family:Arial;background:#f5f5f5;}
+
+nav {
+    background:#2d89ef;color:white;padding:15px;
+    display:flex;justify-content:space-between;
+}
+nav a {color:white;margin:0 10px;cursor:pointer;text-decoration:none;}
+
+.hero {
+    height:90vh;
+    background:url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da') center/cover;
+    display:flex;flex-direction:column;
+    justify-content:center;align-items:center;
+    color:white;text-shadow:1px 1px 5px black;
+}
+
+section {padding:60px 20px;}
+
+.products {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.product {
+    background:white;padding:15px;border-radius:10px;
+    text-align:center;box-shadow:0 5px 10px rgba(0,0,0,0.1);
+}
+
+.product img {
+    width:100%;height:150px;object-fit:cover;border-radius:8px;
+}
+
+button {
+    padding:10px;background:#2d89ef;color:white;border:none;cursor:pointer;
+}
+
+/* CART */
+.cart {
+    position:fixed;right:-320px;top:0;width:300px;height:100%;
+    background:white;padding:20px;transition:.3s;
+    box-shadow:-5px 0 10px rgba(0,0,0,0.2);
+}
+.cart.active {right:0;}
+
+/* MODAL */
+.modal {
+    display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+    background:rgba(0,0,0,0.5);
+    justify-content:center;align-items:center;
+}
+.modal-content {
+    background:white;padding:20px;border-radius:10px;width:300px;
+}
+
+input {width:100%;padding:8px;margin:5px 0;}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div><b>QuickDeliver</b></div>
+    <div>
+        <a onclick="go('home')">Home</a>
+        <a onclick="go('products')">Products</a>
+        <a onclick="toggleCart()">Cart (<span id="count">0</span>)</a>
+        <a onclick="openLogin()">Login</a>
+    </div>
+</nav>
+
+<div class="hero" id="home">
+    <h1>Fast Delivery Service 🚀</h1>
+    <p>Get products delivered to your door</p>
+</div>
+
+<section id="products">
+<h2>Products</h2>
+<div class="products" id="productList"></div>
+</section>
+
+<section id="checkout">
+<h2>Checkout</h2>
+<input id="name" placeholder="Full Name">
+<input id="address" placeholder="Address">
+<button onclick="checkout()">Place Order</button>
+</section>
+
+<!-- CART -->
+<div class="cart" id="cart">
+<h3>Your Cart</h3>
+<div id="cartItems"></div>
+<p>Total: $<span id="total">0</span></p>
+</div>
+
+<!-- LOGIN -->
+<div class="modal" id="loginModal">
+<div class="modal-content">
+<h3>Login</h3>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<button onclick="register()">Register</button>
+</div>
+</div>
+
+<script>
+const products = [
+{id:1,name:"Smartphone",price:300,img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9"},
+{id:2,name:"Headphones",price:50,img:"https://images.unsplash.com/photo-1518441902110-9e1c1c6a7c6e"},
+{id:3,name:"Sneakers",price:80,img:"https://images.unsplash.com/photo-1528701800489-20be3c3ea8a5"},
+{id:4,name:"Watch",price:120,img:"https://images.unsplash.com/photo-1519741497674-611481863552"}
+];
+
+let cart=[];
+
+products.forEach(p=>{
+document.getElementById("productList").innerHTML+=`
+<div class="product">
+<img src="${p.img}">
+<h3>${p.name}</h3>
+<p>$${p.price}</p>
+<button onclick="addToCart(${p.id})">Add to Cart</button>
+</div>`;
+});
+
+function addToCart(id){
+cart.push(products.find(p=>p.id===id));
+updateCart();
+}
+
+function updateCart(){
+document.getElementById("count").innerText=cart.length;
+let total=0,html="";
+cart.forEach(i=>{
+total+=i.price;
+html+=`<p>${i.name} - $${i.price}</p>`;
+});
+document.getElementById("cartItems").innerHTML=html;
+document.getElementById("total").innerText=total;
+}
+
+function toggleCart(){
+document.getElementById("cart").classList.toggle("active");
+}
+
+function go(id){
+document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+
+// LOGIN (demo)
+function openLogin(){
+document.getElementById("loginModal").style.display="flex";
+}
+
+function login(){
+let u=username.value,p=password.value;
+if(localStorage.getItem(u)===p){
+localStorage.setItem("user",u);
+alert("Logged in");
+loginModal.style.display="none";
+}else alert("Wrong login");
+}
+
+function register(){
+localStorage.setItem(username.value,password.value);
+alert("Registered!");
+}
+
+function checkout(){
+if(!localStorage.getItem("user")){
+alert("Login first!");
+openLogin();
+return;
+}
+if(!name.value || !address.value){
+alert("Fill all fields");
+return;
+}
+alert("Order placed!");
+cart=[];updateCart();
+}
+</script>
+
+</body>
+</html>
